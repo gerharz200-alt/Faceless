@@ -1,0 +1,72 @@
+{
+ "series": "ROOM 13",
+ "part": 1,
+ "audio": "voice.mp3",
+ "words": "words.json",
+ "segments": [
+  {
+   "text": "It's 3:07 AM. You're working the night shift at the Pinewood Motel... alone.",
+   "image": "s1.png",
+   "top": "3:07 AM",
+   "zoom": "in"
+  },
+  {
+   "text": "The manager gave you only one rule. Never, ever open Room 13. It has been locked for thirty years.",
+   "image": "s2.png",
+   "top": "NEVER OPEN ROOM 13",
+   "zoom": "in"
+  },
+  {
+   "text": "Then the front desk phone starts ringing. The little screen says... Room 13.",
+   "image": "s3.png",
+   "top": "ROOM 13 IS CALLING",
+   "sfx": "ring",
+   "zoom": "out"
+  },
+  {
+   "text": "You pick up. Nobody speaks. Just slow breathing. And then... a voice whispers your name.",
+   "image": "s3.png",
+   "top": "IT KNOWS YOUR NAME",
+   "zoom": "in",
+   "shake": true
+  },
+  {
+   "text": "The line goes dead. Down the hallway, the light above Room 13 flickers on.",
+   "image": "s4.png",
+   "top": "THE LIGHT IS ON",
+   "zoom": "in"
+  },
+  {
+   "text": "And the door... is open. Just a crack.",
+   "image": "s5.png",
+   "top": "THE DOOR IS OPEN",
+   "zoom": "in",
+   "sfx": "hit",
+   "sfx_at": 0.9,
+   "shake": true,
+   "focus_x": 0.72
+  },
+  {
+   "text": "What do you do? A: Walk to Room 13 and look inside. B: Call the manager and wake him up. C: Lock yourself in the office and wait for sunrise.",
+   "image": "s5.png",
+   "choice": [
+    "Walk to Room 13 and look inside",
+    "Call the manager and wake him up",
+    "Lock yourself in the office until sunrise"
+   ],
+   "sfx": "heartbeat",
+   "focus_x": 0.72
+  },
+  {
+   "text": "Comment A, B, or C. The most votes decide what happens to you in Part 2.",
+   "image": "s5.png",
+   "choice": [
+    "Walk to Room 13 and look inside",
+    "Call the manager and wake him up",
+    "Lock yourself in the office until sunrise"
+   ],
+   "cta": true,
+   "focus_x": 0.72
+  }
+ ]
+}
