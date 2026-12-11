@@ -152,7 +152,7 @@ def chunks(text, n=3):
     out, cur = [], []
     for wd in words:
         cur.append(wd)
-        if wd.endswith((".", "?", "!", "...")) or len(cur) >= n or (wd.endswith(",") and len(cur) >= 2):
+        if n == 1 or wd.endswith((".", "?", "!", "...")) or len(cur) >= n or (wd.endswith(",") and len(cur) >= 2):
             out.append(" ".join(cur)); cur = []
     if cur:
         out.append(" ".join(cur))
@@ -198,6 +198,10 @@ def main(spec_path, out_path):
         return imgs[name]
 
     font_top = FONT_S
+    bright = spec.get("style") == "bright"
+    if bright:
+        vign = np.ones_like(vign)
+        grains = [np.zeros((1, 1, 1), np.float32)]
     cache = {}
     part = spec.get("part", 1)
     series = spec.get("series", "")
@@ -212,7 +216,7 @@ def main(spec_path, out_path):
     flick = [1.0] * nframes
     i = 0
     while i < nframes:
-        if random.random() < 0.025:
+        if not bright and random.random() < 0.025:
             L = random.randint(2, 6)
             for k in range(L):
                 if i + k < nframes:
@@ -247,6 +251,8 @@ def main(spec_path, out_path):
 
         # series badge
         key = ("badge",)
+        if not series:
+            cache[key] = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         if key not in cache:
             cache[key] = text_layer([f"{series}  ·  PART {part}"], FONT_B, 44, (255, 255, 255, 230),
                                     stroke=0, y=0.075, box=(170, 20, 20, 220))
@@ -282,7 +288,7 @@ def main(spec_path, out_path):
                 if k not in cache:
                     cache[k] = text_layer([s["top"]], font_top, 86, (235, 40, 40, 255), stroke=8, y=0.19)
                 frame.alpha_composite(cache[k])
-            cs = chunks(s["text"])
+            cs = chunks(s["text"], 1 if bright else 3)
             if s.get("_words"):
                 # time chunks by real word starts
                 starts, k = [], 0
@@ -293,7 +299,10 @@ def main(spec_path, out_path):
                 ci = min(len(cs) - 1, int(p * len(cs)))
             k = ("cap", si, ci)
             if k not in cache:
-                cache[k] = text_layer([cs[ci].upper()], FONT_B, 78, (255, 255, 255, 255), stroke=9, y=0.70)
+                if bright:
+                    cache[k] = text_layer([cs[ci].strip('.,!?"').lower()], FONT_B, 96, (255, 255, 255, 255), stroke=10, y=0.5)
+                else:
+                    cache[k] = text_layer([cs[ci].upper()], FONT_B, 78, (255, 255, 255, 255), stroke=9, y=0.70)
             frame.alpha_composite(cache[k])
         ff.stdin.write(frame.convert("RGB").tobytes())
     ff.stdin.close(); ff.wait()
@@ -319,7 +328,11 @@ def main(spec_path, out_path):
         ms = int(at * 1000)
         filt.append(f"[{idx}:a]adelay={ms}|{ms},aformat=channel_layouts=stereo[s{idx}]")
         idx += 1
-    drone = (f"anoisesrc=color=brown:amplitude=0.06:d={total},lowpass=f=300,"
+    if bright:
+        drone = (f"aevalsrc=0.035*sin(2*PI*220*t)*(0.6+0.4*sin(2*PI*0.25*t))+0.03*sin(2*PI*277.2*t)+0.025*sin(2*PI*329.6*t)"
+                 f"|0.035*sin(2*PI*220.5*t)+0.03*sin(2*PI*277.6*t)+0.025*sin(2*PI*330.2*t):d={total}:s=44100[bg]")
+    else:
+      drone = (f"anoisesrc=color=brown:amplitude=0.06:d={total},lowpass=f=300,"
              f"aformat=channel_layouts=stereo[n];"
              f"aevalsrc=0.05*sin(2*PI*48*t)*(0.7+0.3*sin(2*PI*0.15*t))|0.05*sin(2*PI*48.6*t):d={total}:s=44100[dr];"
              f"[n][dr]amix=inputs=2:normalize=0[bg]")
