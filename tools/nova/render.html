@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Inter';src:url('Inter-ExtraBold.otf');font-weight:600 900;font-style:normal}
+@font-face{font-family:'Inter';src:url('Inter-Bold.otf');font-weight:100 599;font-style:normal}
+@font-face{font-family:'Inter';src:url('Inter-BlackItalic.otf');font-style:italic}
+@font-face{font-family:'InterBI';src:url('Inter-BlackItalic.otf')}
+body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+const ctx=document.getElementById('c').getContext('2d');
+window.loadEpisode=src=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=r;document.body.appendChild(s);});
+window.ready=async()=>{await Promise.all(['800 40px Inter','500 40px Inter','italic 900 40px InterBI','italic 700 40px Inter'].map(f=>document.fonts.load(f)));return true;};
+window.renderFrame=T=>{const E=window.EPISODE;ctx.save();ctx.clearRect(0,0,1080,1920);
+ for(const s of E.scenes){if(T>=s.t0&&T<s.t1){ctx.save();s.draw(ctx,T-s.t0,T,s.t1-s.t0);ctx.restore();}}
+ if(E.overlay)E.overlay(ctx,T);ctx.restore();return document.getElementById('c').toDataURL('image/jpeg',0.92);};
+</script></body></html>
