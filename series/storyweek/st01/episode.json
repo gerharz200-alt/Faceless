@@ -1,14 +1,95 @@
-{"series":"","style":"bright","audio":"voice.mp3","words":"words.json","segments":[
-{"text":"In my town, there's one rule nobody talks about.","image":"b1.png","zoom":"in","focus_x":0.4},
-{"text":"Every night at midnight, the bell rings... and everyone forgets one person.","image":"b1.png","zoom":"out","focus_x":0.62,"sfx":"hit","sfx_at":1.4},
-{"text":"Completely. Their parents. Their friends. Even their dog.","image":"b1.png","zoom":"in","focus_x":0.3,"pan":1},
-{"text":"Last week it was Jeffrey, the baker. The next morning, his shop was just... gone.","image":"b2.png","zoom":"in","focus_x":0.45},
-{"text":"Nobody even remembered there was a shop.","image":"b2.png","zoom":"out","pan":-1},
-{"text":"But I remember. Every single one. I don't know why.","image":"b3.png","zoom":"in","focus_x":0.55},
-{"text":"So I started writing their names on the back of the town wall. Forty-two names. Forty-two people nobody misses.","image":"b3.png","zoom":"out","pan":1},
-{"text":"Tonight, the bell started ringing early. My mom looked straight at me and said... \"Who are you?\"","image":"b4.png","zoom":"in","focus_x":0.45},
-{"text":"I ran to the wall to write my own name before I disappeared.","image":"b5.png","zoom":"in","shake":true},
-{"text":"But it was already there. In my handwriting.","image":"b6.png","zoom":"in","focus_x":0.6,"sfx":"hit"},
-{"text":"Dated... ten years ago. So I've been forgotten before. And somebody made me remember.","image":"b6.png","zoom":"out","focus_x":0.75},
-{"text":"Who do you think wrote it? Tell me in the comments.","image":"b3.png","zoom":"out","focus_x":0.6}
-]}
+{
+ "series": "",
+ "style": "bright",
+ "audio": "voice.mp3",
+ "words": "words.json",
+ "segments": [
+  {
+   "text": "In my town, there's one rule nobody talks about.",
+   "image": "b1.png",
+   "zoom": "in",
+   "focus_x": 0.4,
+   "video": "v1.mp4"
+  },
+  {
+   "text": "Every night at midnight, the bell rings... and everyone forgets one person.",
+   "image": "b1.png",
+   "zoom": "out",
+   "focus_x": 0.62,
+   "sfx": "hit",
+   "sfx_at": 1.4,
+   "video": "v1.mp4"
+  },
+  {
+   "text": "Completely. Their parents. Their friends. Even their dog.",
+   "image": "b1.png",
+   "zoom": "in",
+   "focus_x": 0.3,
+   "pan": 1,
+   "video": "v1.mp4"
+  },
+  {
+   "text": "Last week it was Jeffrey, the baker. The next morning, his shop was just... gone.",
+   "image": "b2.png",
+   "zoom": "in",
+   "focus_x": 0.45,
+   "video": "v2.mp4"
+  },
+  {
+   "text": "Nobody even remembered there was a shop.",
+   "image": "b2.png",
+   "zoom": "out",
+   "pan": -1,
+   "video": "v2.mp4"
+  },
+  {
+   "text": "But I remember. Every single one. I don't know why.",
+   "image": "b3.png",
+   "zoom": "in",
+   "focus_x": 0.55,
+   "video": "v3.mp4"
+  },
+  {
+   "text": "So I started writing their names on the back of the town wall. Forty-two names. Forty-two people nobody misses.",
+   "image": "b3.png",
+   "zoom": "out",
+   "pan": 1,
+   "video": "v3.mp4"
+  },
+  {
+   "text": "Tonight, the bell started ringing early. My mom looked straight at me and said... \"Who are you?\"",
+   "image": "b4.png",
+   "zoom": "in",
+   "focus_x": 0.45,
+   "video": "v4.mp4"
+  },
+  {
+   "text": "I ran to the wall to write my own name before I disappeared.",
+   "image": "b5.png",
+   "zoom": "in",
+   "shake": true,
+   "video": "v5.mp4"
+  },
+  {
+   "text": "But it was already there. In my handwriting.",
+   "image": "b6.png",
+   "zoom": "in",
+   "focus_x": 0.6,
+   "sfx": "hit",
+   "video": "v6.mp4"
+  },
+  {
+   "text": "Dated... ten years ago. So I've been forgotten before. And somebody made me remember.",
+   "image": "b6.png",
+   "zoom": "out",
+   "focus_x": 0.75,
+   "video": "v6.mp4"
+  },
+  {
+   "text": "Who do you think wrote it? Tell me in the comments.",
+   "image": "b3.png",
+   "zoom": "out",
+   "focus_x": 0.6
+  }
+ ]
+}

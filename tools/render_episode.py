@@ -190,6 +190,19 @@ def main(spec_path, out_path):
     grains = [rng.normal(0, 9, (H // 2, W // 2, 1)).astype(np.float32).repeat(2, 0).repeat(2, 1)
               for _ in range(6)]
 
+    class Clip:
+        def __init__(self, path):
+            self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", path, "-vf",
+                f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}",
+                "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+            self.last = None
+        def next(self):
+            b = self.p.stdout.read(W * H * 3)
+            if len(b) == W * H * 3:
+                self.last = Image.frombytes("RGB", (W, H), b)
+            return self.last
+    clips = {}
+
     imgs = {}
     def load(name):
         if name not in imgs:
@@ -230,22 +243,32 @@ def main(spec_path, out_path):
         s = segs[si]
         s0, s1 = bnd[si], bnd[si + 1]
         p = (t - s0) / max(0.01, s1 - s0)
-        src = load(s["image"])
+        if s.get("video"):
+            vk = s["video"]
+            if vk not in clips:
+                clips[vk] = Clip(os.path.join(base, vk))
+            vf = clips[vk].next()
+            frame = vf
+        else:
+            frame = None
+        src = None if frame is not None else load(s["image"])
         z = s.get("zoom", "in")
         zf = 1.0 + 0.12 * p if z == "in" else 1.12 - 0.12 * p
-        cw, ch = int(W * 1.2 / zf), int(H * 1.2 / zf)
-        shake = 4 if s.get("shake") else 1.5
-        cx = src.width * s.get("focus_x", 0.5) + np.sin(t * 1.7) * shake * 3 + (s.get("pan", 0) * (p - 0.5) * 120)
-        cy = src.height / 2 + np.cos(t * 1.3) * shake * 3
-        cx = min(max(cx, cw / 2), src.width - cw / 2)
-        box = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
-        frame = src.crop(box).resize((W, H), Image.BILINEAR)
+        if frame is None:
+            cw, ch = int(W * 1.2 / zf), int(H * 1.2 / zf)
+            shake = 4 if s.get("shake") else 1.5
+            cx = src.width * s.get("focus_x", 0.5) + np.sin(t * 1.7) * shake * 3 + (s.get("pan", 0) * (p - 0.5) * 120)
+            cy = src.height / 2 + np.cos(t * 1.3) * shake * 3
+            cx = min(max(cx, cw / 2), src.width - cw / 2)
+            box = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
+            frame = src.crop(box).resize((W, H), Image.BILINEAR)
         if s.get("choice"):
             frame = ImageEnhance.Brightness(frame.filter(ImageFilter.GaussianBlur(6))).enhance(0.45)
         arr = np.asarray(frame, dtype=np.float32)
         arr = arr * vign * flick[fi] + grains[fi % len(grains)]
         # fade in from black on segment start
-        fade = min(1.0, (t - s0) / 0.25) if si > 0 else min(1.0, t / 0.4)
+        same = si > 0 and s.get("video") and segs[si - 1].get("video") == s.get("video")
+        fade = 1.0 if same else (min(1.0, (t - s0) / 0.25) if si > 0 else min(1.0, t / 0.4))
         arr *= 0.35 + 0.65 * fade
         frame = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert("RGBA")
 
