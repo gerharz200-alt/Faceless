@@ -220,10 +220,12 @@ function kidsRoom(ctx, w, h, lt, o = {}) {
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(140, 120); ctx.moveTo(w, 0); ctx.lineTo(w - 140, 120);
   ctx.moveTo(0, h); ctx.lineTo(140, 120 + h * 0.55); ctx.moveTo(w, h); ctx.lineTo(w - 140, 120 + h * 0.55); ctx.stroke();
   // drawing on wall
+  if (!o.noDrawing) {
   ctx.save(); ctx.translate(w * 0.5, 330); ctx.rotate(-0.04);
   ctx.fillStyle = 'rgba(230,255,235,0.8)'; ctx.fillRect(-90, -70, 180, 140);
   miniDrawing(ctx, -90, -70, 180, 140, 0.9);
   ctx.restore();
+  } else { ctx.strokeStyle = 'rgba(200,255,210,0.25)'; ctx.lineWidth = 3; ctx.strokeRect(w * 0.5 - 90, 260, 180, 140); }
   // small bed (left)
   ctx.fillStyle = 'rgba(10,30,18,0.8)'; ctx.strokeStyle = 'rgba(200,255,210,0.6)'; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.roundRect(170, 560, 300, 120, 10); ctx.fill(); ctx.stroke();
@@ -252,6 +254,59 @@ function miniDrawing(ctx, x, y, w, h, a = 1) {
   ctx.strokeStyle = '#7a4a1a'; ctx.beginPath(); ctx.rect(125, 30, 40, 85); ctx.stroke(); // door
   ctx.strokeStyle = '#111'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(145, 45, 8, 0, 7); ctx.moveTo(145, 53); ctx.lineTo(145, 95); ctx.moveTo(145, 95); ctx.lineTo(137, 112); ctx.moveTo(145, 95); ctx.lineTo(153, 112); ctx.moveTo(130, 65); ctx.lineTo(160, 65); ctx.stroke();
   ctx.fillStyle = '#111'; ctx.fillRect(141, 42, 3, 3); ctx.fillRect(147, 42, 3, 3);
+  ctx.restore();
+}
+
+
+// ---------- characters ----------
+function girl(ctx, x, y, s, lt, o = {}) { // feet at (x,y), height ~ 520*s
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const sway = Math.sin(lt * 0.9) * 0.02; ctx.rotate(sway);
+  const body = o.body || '#cfd8d4', hair = o.hair || '#07090c';
+  // legs
+  ctx.fillStyle = o.skin || '#b9c4bf'; ctx.fillRect(-34, -110, 24, 110); ctx.fillRect(10, -110, 24, 110);
+  // dress
+  ctx.beginPath(); ctx.moveTo(-50, -330); ctx.lineTo(50, -330); ctx.lineTo(95, -100); ctx.lineTo(-95, -100); ctx.closePath(); fill(ctx, body); stroke(ctx, 6);
+  // arms
+  ctx.fillStyle = o.skin || '#b9c4bf';
+  ctx.save(); ctx.translate(-52, -320); ctx.rotate(0.12 + (o.reach || 0) * -0.9); rr(ctx, -14, 0, 28, 190, 14); fill(ctx, o.skin || '#b9c4bf'); stroke(ctx, 5); ctx.restore();
+  ctx.save(); ctx.translate(52, -320); ctx.rotate(-0.12); rr(ctx, -14, 0, 28, 190, 14); fill(ctx, o.skin || '#b9c4bf'); stroke(ctx, 5); ctx.restore();
+  // head + long wet hair covering face
+  ctx.beginPath(); ctx.arc(0, -390, 62, 0, 7); fill(ctx, o.skin || '#b9c4bf'); stroke(ctx, 6);
+  ctx.beginPath(); ctx.moveTo(-68, -400); ctx.quadraticCurveTo(0, -500, 68, -400); ctx.lineTo(78, -200); ctx.lineTo(40, -215); ctx.lineTo(22, -180); ctx.lineTo(0, -205); ctx.lineTo(-24, -178); ctx.lineTo(-44, -212); ctx.lineTo(-80, -200); ctx.closePath(); fill(ctx, hair);
+  // one eye visible through the hair
+  if (o.eye !== false) { ctx.beginPath(); ctx.arc(18, -385, 9, 0, 7); fill(ctx, '#f4fff6'); ctx.beginPath(); ctx.arc(18, -385, 3.5, 0, 7); fill(ctx, '#000'); }
+  // drips
+  for (let i = 0; i < 6; i++) { const ph = (lt * 0.9 + i * 0.37) % 1; const dx = -70 + i * 28; ctx.beginPath(); ctx.ellipse(dx, -190 + ph * 200, 5, 9, 0, 0, 7); ctx.fillStyle = `rgba(200,230,255,${0.8 * (1 - ph)})`; ctx.fill(); }
+  ctx.beginPath(); ctx.ellipse(0, 6, 120, 18, 0, 0, 7); ctx.fillStyle = 'rgba(160,200,230,0.35)'; ctx.fill(); // puddle
+  ctx.restore();
+}
+function bedroomCam(ctx, w, h, lt, o = {}) { // high corner view of your bedroom
+  ctx.save();
+  const k = o.zoom || 1; ctx.translate(o.fx || w / 2, o.fy || h / 2); ctx.scale(k, k); ctx.translate(-(o.fx || w / 2), -(o.fy || h / 2));
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(0, 0, w, h * 0.28); // back wall
+  ctx.strokeStyle = 'rgba(200,255,210,0.35)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, h * 0.28); ctx.lineTo(w, h * 0.28); ctx.stroke();
+  // door (open, dark) on back wall
+  ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(w * 0.68, h * 0.05, w * 0.18, h * 0.23); ctx.strokeRect(w * 0.68, h * 0.05, w * 0.18, h * 0.23);
+  // nightstand
+  ctx.fillStyle = 'rgba(10,30,18,0.8)'; ctx.strokeStyle = 'rgba(200,255,210,0.6)'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.roundRect(w * 0.06, h * 0.3, w * 0.16, h * 0.1, 6); ctx.fill(); ctx.stroke();
+  // bed
+  const bx = w * 0.24, by = h * 0.3, bw = w * 0.42, bh = h * 0.5;
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(bx + 30, by + 24, bw - 60, 90, 30); ctx.fillStyle = 'rgba(200,255,210,0.35)'; ctx.fill(); // pillow
+  // you: head + blanket bump
+  ctx.beginPath(); ctx.arc(bx + bw / 2, by + 90, 48, 0, 7); ctx.fillStyle = 'rgba(190,240,200,0.65)'; ctx.fill();
+  ctx.beginPath(); ctx.roundRect(bx + 20, by + 150, bw - 40, bh - 170, 30); ctx.fillStyle = 'rgba(120,180,140,0.55)'; ctx.fill(); ctx.stroke();
+  // phone glow in your hands
+  const g = ctx.createRadialGradient(bx + bw / 2, by + 190, 4, bx + bw / 2, by + 190, 90); g.addColorStop(0, 'rgba(240,255,245,0.95)'); g.addColorStop(1, 'rgba(240,255,245,0)');
+  ctx.fillStyle = g; ctx.fillRect(bx + bw / 2 - 100, by + 90, 200, 200);
+  // girl
+  if (o.girl) girl(ctx, o.gx || w * 0.82, o.gy || h * 0.72, o.gs || 0.55, lt, { body: '#d6ffe0', skin: '#a9d8b4', reach: o.reach || 0 });
+  if (o.hand) { // her hand on the blanket
+    ctx.save(); ctx.translate(bx + bw - 30, by + bh * 0.6); ctx.rotate(-1.4);
+    ctx.fillStyle = '#a9d8b4'; rr(ctx, -12, 0, 24, 140 * o.hand, 12); ctx.fill(); ctx.restore();
+  }
   ctx.restore();
 }
 
@@ -322,4 +377,4 @@ function choiceScreen(ctx, lt, a, b) {
     ctx.restore();
   });
 }
-window.NOVA = { W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
+window.NOVA = { girl, bedroomCam, W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
