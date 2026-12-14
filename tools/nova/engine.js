@@ -310,6 +310,50 @@ function bedroomCam(ctx, w, h, lt, o = {}) { // high corner view of your bedroom
   ctx.restore();
 }
 
+
+// ---------- hallway (POV down a corridor to the front door) ----------
+function drawHallway(ctx, o = {}) {
+  const T = o.T || 0, lit = o.lit || 0, run = o.run || 0; // run: forward progress offset for footprints/doors
+  const vx = W / 2, vy = 820, fw = 300, fh = 520; // far wall (front door wall) rect centered at vanishing point
+  const fx0 = vx - fw / 2, fy0 = vy - fh / 2, fx1 = vx + fw / 2, fy1 = vy + fh / 2;
+  const dark = (c1, c2) => lit > 0.5 ? c2 : c1;
+  // ceiling, floor, walls
+  ctx.fillStyle = dark('#141a2c', '#c9c1ae'); ctx.beginPath(); ctx.moveTo(-200, -200); ctx.lineTo(W + 200, -200); ctx.lineTo(fx1, fy0); ctx.lineTo(fx0, fy0); ctx.fill();
+  ctx.fillStyle = dark('#10141f', '#6b5a48'); ctx.beginPath(); ctx.moveTo(-200, H + 200); ctx.lineTo(W + 200, H + 200); ctx.lineTo(fx1, fy1); ctx.lineTo(fx0, fy1); ctx.fill();
+  ctx.fillStyle = dark('#1c2337', '#d8cfb8'); ctx.beginPath(); ctx.moveTo(-200, -200); ctx.lineTo(fx0, fy0); ctx.lineTo(fx0, fy1); ctx.lineTo(-200, H + 200); ctx.fill();
+  ctx.fillStyle = dark('#192033', '#cfc6ae'); ctx.beginPath(); ctx.moveTo(W + 200, -200); ctx.lineTo(fx1, fy0); ctx.lineTo(fx1, fy1); ctx.lineTo(W + 200, H + 200); ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = C.line;
+  ctx.beginPath(); ctx.moveTo(-200, -200); ctx.lineTo(fx0, fy0); ctx.moveTo(W + 200, -200); ctx.lineTo(fx1, fy0); ctx.moveTo(-200, H + 200); ctx.lineTo(fx0, fy1); ctx.moveTo(W + 200, H + 200); ctx.lineTo(fx1, fy1); ctx.stroke();
+  // far wall + front door
+  rr(ctx, fx0, fy0, fw, fh, 0); fill(ctx, dark('#222a40', '#e3dcc8')); stroke(ctx, 5);
+  rr(ctx, vx - 80, fy1 - 330, 160, 330, 3); fill(ctx, dark('#3a2c2a', '#7a4a2a')); stroke(ctx, 5);
+  ctx.beginPath(); ctx.arc(vx + 52, fy1 - 165, 9, 0, 7); fill(ctx, '#d8c27a');
+  rr(ctx, vx - 40, fy1 - 300, 80, 60, 4); fill(ctx, dark('#5a6a90', '#a8c4e8')); stroke(ctx, 3); // small window
+  if (o.lockRed) { ctx.beginPath(); ctx.arc(vx + 52, fy1 - 195, 9, 0, 7); ctx.fillStyle = '#ff2a2a'; ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 25; ctx.fill(); ctx.shadowBlur = 0; }
+  // side doors along walls (perspective)
+  for (let i = 0; i < 3; i++) {
+    const z = ((i / 3 + run) % 1); const k = 1 - z; // 0 far .. 1 near
+    const x = lerp(fx0, -60, k * k), top = lerp(fy0 + 40, -150, k * k), bot = lerp(fy1, H + 100, k * k), wd = lerp(10, 220, k * k);
+    ctx.fillStyle = dark('#2a3048', '#a08870'); ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + wd, top + (vy - top) * 0.12); ctx.lineTo(x + wd, bot - (bot - vy) * 0.12); ctx.lineTo(x, bot); ctx.fill(); ctx.stroke();
+    const x2 = W - x;
+    ctx.beginPath(); ctx.moveTo(x2, top); ctx.lineTo(x2 - wd, top + (vy - top) * 0.12); ctx.lineTo(x2 - wd, bot - (bot - vy) * 0.12); ctx.lineTo(x2, bot); ctx.fill(); ctx.stroke();
+  }
+  // ceiling lamps
+  for (let i = 0; i < 3; i++) { const k = 1 - ((i / 3 + run) % 1); const y = lerp(fy0 + 10, -40, k * k), r = lerp(6, 70, k * k);
+    ctx.beginPath(); ctx.ellipse(vx, y, r * 1.6, r * 0.5, 0, 0, 7); ctx.fillStyle = lit > 0.5 ? '#fff6d8' : '#2b3350'; if (lit > 0.5) { ctx.shadowColor = '#fff2c0'; ctx.shadowBlur = 60; } ctx.fill(); ctx.shadowBlur = 0; }
+  // wet tiny footprints leading to the door
+  if (o.prints !== false) for (let i = 0; i < 9; i++) { const k = 1 - ((i / 9 + run) % 1); const y = lerp(fy1 + 10, H + 60, k * k), sc = lerp(0.15, 1.5, k * k), x = vx + (i % 2 ? 1 : -1) * 40 * sc;
+    ctx.beginPath(); ctx.ellipse(x, y, 16 * sc, 30 * sc, 0, 0, 7); ctx.fillStyle = lit > 0.5 ? 'rgba(60,80,110,0.55)' : 'rgba(150,190,230,0.35)'; ctx.fill(); }
+  if (lit < 0.5) { ctx.fillStyle = 'rgba(0,0,8,0.35)'; ctx.fillRect(-200, -200, W + 400, H + 400); }
+}
+function hook(ctx, text, a = 1) {
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center';
+  const lines = text.split('\n'); ctx.font = 'italic 900 88px InterBI';
+  const mw = Math.max(...lines.map(l => ctx.measureText(l).width)); const fs = mw > 960 ? Math.floor(88 * 960 / mw) : 88; ctx.font = `italic 900 ${fs}px InterBI`;
+  lines.forEach((l, i) => { const y = 860 + i * 104; ctx.lineWidth = 16; ctx.strokeStyle = '#000'; ctx.strokeText(l, W / 2, y); ctx.fillStyle = i === lines.length - 1 ? C.yellow : '#fff'; ctx.fillText(l, W / 2, y); });
+  ctx.restore();
+}
+
 // ---------- overlays ----------
 function eyelids(ctx, open) { // open 0..1
   if (open >= 1) return;
@@ -377,4 +421,4 @@ function choiceScreen(ctx, lt, a, b) {
     ctx.restore();
   });
 }
-window.NOVA = { girl, bedroomCam, W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
+window.NOVA = { drawHallway, hook, girl, bedroomCam, W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
