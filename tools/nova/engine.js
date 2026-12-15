@@ -354,6 +354,57 @@ function hook(ctx, text, a = 1) {
   ctx.restore();
 }
 
+
+// ---------- outside: snowy yard, house facade ----------
+function snow(ctx, T, n = 120, k = 1) {
+  ctx.fillStyle = 'rgba(235,240,255,0.85)';
+  for (let i = 0; i < n; i++) { const x = (rnd(i) * W + Math.sin(T * 0.7 + i) * 30) % W, y = ((rnd(i + 99) * H + T * (120 + rnd(i + 7) * 160) * k) % (H + 40)) - 20, r = 2 + rnd(i + 3) * 5;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+}
+function drawHouse(ctx, o = {}) {
+  const T = o.T || 0, lit = o.lit || 0;
+  let g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a1024'); g.addColorStop(1, '#1b2442'); ctx.fillStyle = g; ctx.fillRect(-300, -300, W + 600, H + 600);
+  ctx.beginPath(); ctx.arc(860, 230, 60, 0, 7); fill(ctx, '#e6ecff'); // moon
+  // trees silhouettes
+  ctx.fillStyle = '#070b18'; for (let i = 0; i < 6; i++) { const x = -60 + i * 230; ctx.beginPath(); ctx.moveTo(x, 1180); ctx.lineTo(x + 70, 760 + (i % 2) * 80); ctx.lineTo(x + 140, 1180); ctx.fill(); }
+  // house
+  const hx = 120, hy = 640, hw = 840, hh = 560;
+  ctx.beginPath(); ctx.moveTo(hx - 50, hy); ctx.lineTo(hx + hw / 2, hy - 300); ctx.lineTo(hx + hw + 50, hy); ctx.closePath(); fill(ctx, '#1c2236'); stroke(ctx, 6);
+  rr(ctx, hx, hy, hw, hh, 0); fill(ctx, '#2a3250'); stroke(ctx, 6);
+  const wins = [[hx + 70, hy + 80], [hx + 330, hy + 80], [hx + 600, hy + 80], [hx + 70, hy + 320], [hx + 600, hy + 320], [hx + 360, hy - 170]];
+  wins.forEach(([x, y], i) => {
+    const on = lit > 0 && (o.litAt == null || T > o.litAt + i * 0.07);
+    const ww = i === 5 ? 120 : 170, wh = i === 5 ? 110 : 170;
+    rr(ctx, x, y, ww, wh, 4); fill(ctx, on ? '#ffd98a' : '#0d1224'); stroke(ctx, 5);
+    if (on) { ctx.save(); ctx.shadowColor = '#ffcf70'; ctx.shadowBlur = 50; rr(ctx, x, y, ww, wh, 4); fill(ctx, 'rgba(255,217,138,0.6)'); ctx.restore(); }
+    if (i === 4 && o.broken) { ctx.fillStyle = '#05070d'; ctx.beginPath(); ctx.moveTo(x + 20, y + 20); ctx.lineTo(x + 150, y + 30); ctx.lineTo(x + 140, y + 150); ctx.lineTo(x + 30, y + 140); ctx.fill(); }
+    if (on && o.girls) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, ww, wh); ctx.clip(); ctx.fillStyle = '#0a0a10'; const cx = x + ww / 2, s = wh / 170;
+      ctx.beginPath(); ctx.arc(cx, y + 70 * s, 30 * s, 0, 7); ctx.fill(); ctx.fillRect(cx - 34 * s, y + 70 * s, 68 * s, 110 * s); ctx.restore(); }
+    ctx.beginPath(); ctx.moveTo(x + ww / 2, y); ctx.lineTo(x + ww / 2, y + wh); ctx.moveTo(x, y + wh / 2); ctx.lineTo(x + ww, y + wh / 2); stroke(ctx, 4);
+  });
+  rr(ctx, hx + 360, hy + 330, 130, 230, 3); fill(ctx, '#3a2c2a'); stroke(ctx, 5); // front door
+  // snowy ground
+  ctx.beginPath(); ctx.moveTo(-300, 1200); for (let x = -300; x <= W + 300; x += 60) ctx.lineTo(x, 1190 + Math.sin(x / 170) * 25); ctx.lineTo(W + 300, H + 300); ctx.lineTo(-300, H + 300); ctx.closePath(); fill(ctx, '#c9d3ea'); stroke(ctx, 6);
+  // footprints in snow toward camera
+  ctx.fillStyle = 'rgba(80,95,130,0.5)'; for (let i = 0; i < 8; i++) { const k = i / 8, y = lerp(1240, 1900, k * k), sc = lerp(0.3, 1.6, k * k); ctx.beginPath(); ctx.ellipse(W / 2 + 60 + (i % 2 ? 30 : -30) * sc, y, 16 * sc, 28 * sc, 0, 0, 7); ctx.fill(); }
+}
+function carCam(ctx, w, h, lt, o = {}) { // dashcam looking back into the car
+  ctx.save();
+  ctx.strokeStyle = 'rgba(200,255,210,0.6)'; ctx.lineWidth = 6; ctx.fillStyle = 'rgba(8,24,14,0.85)';
+  // roof line + rear window
+  ctx.beginPath(); ctx.moveTo(0, h * 0.05); ctx.quadraticCurveTo(w / 2, -h * 0.05, w, h * 0.05); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(w * 0.2, h * 0.12, w * 0.6, h * 0.22, 30); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fill(); ctx.stroke();
+  // rear bench
+  ctx.beginPath(); ctx.roundRect(w * 0.08, h * 0.36, w * 0.84, h * 0.3, 40); ctx.fillStyle = 'rgba(20,50,30,0.9)'; ctx.fill(); ctx.stroke();
+  if (o.girl) girl(ctx, w * 0.5, h * 0.78, o.gs || 0.75, lt, { body: '#d6ffe0', skin: '#a9d8b4' });
+  // front seats (foreground)
+  ctx.fillStyle = 'rgba(5,15,9,0.95)';
+  ctx.beginPath(); ctx.roundRect(-40, h * 0.55, w * 0.36, h * 0.6, 50); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(w * 0.68, h * 0.55, w * 0.36, h * 0.6, 50); ctx.fill(); ctx.stroke();
+  if (o.hand) { ctx.fillStyle = 'rgba(200,240,210,0.7)'; ctx.beginPath(); ctx.ellipse(w * 0.33, h * 0.24, 26, 34, 0.2, 0, 7); ctx.fill(); for (let i = 0; i < 4; i++) { ctx.fillRect(w * 0.33 - 24 + i * 14, h * 0.24 - 70, 9, 40); } }
+  ctx.restore();
+}
+
 // ---------- overlays ----------
 function eyelids(ctx, open) { // open 0..1
   if (open >= 1) return;
@@ -404,10 +455,10 @@ function captions(ctx, words, T, y = 470) {
     x += widths[k];
   });
 }
-function choiceScreen(ctx, lt, a, b) {
+function choiceScreen(ctx, lt, a, b, title = 'WHAT DO YOU DO?') {
   ctx.fillStyle = 'rgba(5,7,14,0.72)'; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'center'; ctx.font = '900 92px Inter'; ctx.fillStyle = '#fff';
-  ctx.lineWidth = 12; ctx.strokeStyle = '#000'; ctx.strokeText('WHAT DO YOU DO?', W / 2, 640); ctx.fillText('WHAT DO YOU DO?', W / 2, 640); ctx.textAlign = 'left';
+  ctx.lineWidth = 12; ctx.strokeStyle = '#000'; if (ctx.measureText(title).width > 960) ctx.font = `900 ${Math.floor(92 * 960 / ctx.measureText(title).width)}px Inter`; ctx.strokeText(title, W / 2, 640); ctx.fillText(title, W / 2, 640); ctx.textAlign = 'left';
   const cards = [[a, '#e5232b', 'A'], [b, '#2f7bf0', 'B']];
   cards.forEach(([txt, col, L], i) => {
     const k = ease((lt - (i === 0 ? a.t : b.t)) / 0.35); if (k <= 0) return;
@@ -421,4 +472,4 @@ function choiceScreen(ctx, lt, a, b) {
     ctx.restore();
   });
 }
-window.NOVA = { drawHallway, hook, girl, bedroomCam, W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
+window.NOVA = { snow, drawHouse, carCam, drawHallway, hook, girl, bedroomCam, W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
