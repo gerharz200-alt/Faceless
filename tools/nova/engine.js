@@ -405,6 +405,70 @@ function carCam(ctx, w, h, lt, o = {}) { // dashcam looking back into the car
   ctx.restore();
 }
 
+
+// ---------- series 2: last train ----------
+function conductor(ctx, x, y, s, lt, o = {}) { // feet at (x,y), ~ 900*s tall, faceless
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const st = Math.sin(lt * (o.walk || 0) * 9) * 0.25 * (o.walk ? 1 : 0);
+  ctx.fillStyle = '#10131c';
+  ctx.save(); ctx.translate(-40, -420); ctx.rotate(st); rr(ctx, -32, 0, 64, 420, 20); fill(ctx, '#151a28'); stroke(ctx, 6); ctx.restore();
+  ctx.save(); ctx.translate(40, -420); ctx.rotate(-st); rr(ctx, -32, 0, 64, 420, 20); fill(ctx, '#151a28'); stroke(ctx, 6); ctx.restore();
+  rr(ctx, -120, -800, 240, 420, 40); fill(ctx, '#1d2640'); stroke(ctx, 6); // coat
+  ctx.fillStyle = '#c9a23a'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(0, -740 + i * 90, 9, 0, 7); ctx.fill(); }
+  for (const sg of [-1, 1]) { ctx.save(); ctx.translate(sg * 120, -780); ctx.rotate(sg * (o.reach ? -1.2 : -0.12) * sg); rr(ctx, -28, 0, 56, 360, 26); fill(ctx, '#1d2640'); stroke(ctx, 6); ctx.beginPath(); ctx.arc(0, 375, 32, 0, 7); fill(ctx, '#d9d4cc'); stroke(ctx, 5); ctx.restore(); }
+  ctx.beginPath(); ctx.ellipse(0, -900, 80, 100, 0, 0, 7); fill(ctx, '#e8e2d8'); stroke(ctx, 6); // blank face
+  rr(ctx, -100, -1030, 200, 70, 14); fill(ctx, '#1d2640'); stroke(ctx, 6); rr(ctx, -125, -970, 250, 22, 10); fill(ctx, '#151a28'); stroke(ctx, 5); // cap
+  ctx.fillStyle = '#c9a23a'; ctx.fillRect(-20, -1015, 40, 26);
+  ctx.restore();
+}
+function drawTrain(ctx, o = {}) {
+  const T = o.T || 0, fl = o.light == null ? 1 : o.light, speed = o.speed || 1;
+  const vx = W / 2, vy = 820, fw = 360, fh = 640, fx0 = vx - fw / 2, fy0 = vy - fh / 2, fx1 = vx + fw / 2, fy1 = vy + fh / 2;
+  const L = (a, b) => fl > 0.5 ? b : a;
+  ctx.fillStyle = L('#1a2030', '#566078'); ctx.beginPath(); ctx.moveTo(-200, -200); ctx.lineTo(W + 200, -200); ctx.lineTo(fx1, fy0); ctx.lineTo(fx0, fy0); ctx.fill(); // ceiling
+  ctx.fillStyle = L('#151a26', '#2a3142'); ctx.beginPath(); ctx.moveTo(-200, H + 200); ctx.lineTo(W + 200, H + 200); ctx.lineTo(fx1, fy1); ctx.lineTo(fx0, fy1); ctx.fill(); // floor
+  for (const sd of [-1, 1]) { // side walls with windows
+    const ox = sd < 0 ? -200 : W + 200, ix = sd < 0 ? fx0 : fx1;
+    ctx.fillStyle = L('#202842', '#47536e'); ctx.beginPath(); ctx.moveTo(ox, -200); ctx.lineTo(ix, fy0); ctx.lineTo(ix, fy1); ctx.lineTo(ox, H + 200); ctx.fill();
+    for (let i = 0; i < 3; i++) { const k0 = ((i / 3) + (T * 0.0)) , a = 1 - k0, b = a - 0.22; // windows along wall
+      const P = (k, yy) => { const kk = k * k; return [lerp(ix, ox, kk), lerp(yy === 0 ? fy0 + 0.25 * fh : fy0 + 0.55 * fh, yy === 0 ? 120 : 900, kk)]; };
+      const [x1, y1] = P(a, 0), [x2, y2] = P(a, 1), [x3, y3] = P(b, 1), [x4, y4] = P(b, 0);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.lineTo(x4, y4); ctx.closePath(); ctx.fillStyle = '#05070c'; ctx.fill(); ctx.save(); ctx.clip();
+      for (let j = 0; j < 4; j++) { const ph = ((T * 1.6 * speed + j / 4 + i * 0.13) % 1); const lx = lerp(x4, x1, ph); ctx.fillStyle = 'rgba(255,210,140,0.85)'; ctx.fillRect(lx - 30 * speed, Math.min(y1, y4), 60 * speed, Math.abs(y2 - y1) + 200); }
+      ctx.restore(); ctx.lineWidth = 5; ctx.strokeStyle = C.line; ctx.stroke(); }
+  }
+  ctx.lineWidth = 6; ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(-200, -200); ctx.lineTo(fx0, fy0); ctx.moveTo(W + 200, -200); ctx.lineTo(fx1, fy0); ctx.moveTo(-200, H + 200); ctx.lineTo(fx0, fy1); ctx.moveTo(W + 200, H + 200); ctx.lineTo(fx1, fy1); ctx.stroke();
+  // seats along both sides (blue benches)
+  for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) { const k = 1 - i / 3, kk = k * k; const x = sd < 0 ? lerp(fx0, -80, kk) : lerp(fx1, W + 80, kk), y = lerp(fy1 - 0.25 * fh, 1500, kk), w2 = lerp(30, 260, kk) * -sd, h2 = lerp(30, 220, kk);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w2, y + h2 * 0.2); ctx.lineTo(x + w2, y + h2); ctx.lineTo(x, y + h2 * 0.8); ctx.closePath(); fill(ctx, L('#1e3466', '#2c4c96')); stroke(ctx, 4); }
+  // poles
+  for (let i = 0; i < 2; i++) { const k = 0.35 + i * 0.4, kk = k * k; for (const sd of [-1, 1]) { const x = vx + sd * lerp(fw * 0.35, 380, kk); ctx.fillStyle = '#c7ccd8'; ctx.fillRect(x - lerp(3, 14, kk), lerp(fy0, -100, kk), lerp(6, 28, kk), lerp(fh, 2100, kk)); } }
+  // end wall + connecting door with window
+  rr(ctx, fx0, fy0, fw, fh, 0); fill(ctx, L('#252d48', '#3e4862')); stroke(ctx, 5);
+  const dx0 = vx - 90, dy0 = fy0 + 120, dw = 180, dh = fh - 120;
+  rr(ctx, dx0, dy0, dw, dh, 6); fill(ctx, L('#2e3756', '#5a6684')); stroke(ctx, 5);
+  rr(ctx, dx0 + 25, dy0 + 30, dw - 50, 200, 6); fill(ctx, '#070a12'); stroke(ctx, 4);
+  if (o.conductor) { ctx.save(); rr(ctx, dx0 + 25, dy0 + 30, dw - 50, 200, 6); ctx.clip(); { const sc = 0.17 * o.conductor; conductor(ctx, vx, dy0 + 130 + 900 * sc, sc, T, { walk: 1 }); } ctx.restore(); }
+  if (o.handle) { ctx.save(); ctx.translate(dx0 + dw - 30, dy0 + 300); ctx.rotate(-0.5 * o.handle); rr(ctx, -6, -6, 40, 12, 6); fill(ctx, '#c7ccd8'); ctx.restore(); }
+  // LED sign above door
+  rr(ctx, vx - 150, fy0 + 30, 300, 70, 8); fill(ctx, '#05060a'); stroke(ctx, 4);
+  ctx.fillStyle = '#ff7a1a'; ctx.font = '700 30px monospace'; ctx.textAlign = 'center'; ctx.fillText(o.sign || 'NEXT STOP: ---', vx, fy0 + 76); ctx.textAlign = 'left';
+  // ceiling light strip
+  ctx.fillStyle = fl > 0.5 ? 'rgba(255,255,240,0.95)' : 'rgba(60,70,90,0.9)'; ctx.beginPath(); ctx.moveTo(vx - 25, fy0); ctx.lineTo(vx + 25, fy0); ctx.lineTo(vx + 120, -200); ctx.lineTo(vx - 120, -200); ctx.fill();
+  if (fl < 0.5) { ctx.fillStyle = 'rgba(0,0,10,0.45)'; ctx.fillRect(-200, -200, W + 400, H + 400); }
+}
+function messageScreen(ctx, w, h, lt, o = {}) {
+  ctx.fillStyle = '#0b0d14'; ctx.fillRect(0, 0, w, h);
+  statusBar(ctx, w, o.time || '2:47');
+  ctx.fillStyle = '#151a28'; ctx.fillRect(0, 130, w, 170);
+  ctx.beginPath(); ctx.arc(110, 215, 46, 0, 7); fill(ctx, '#3a3f52'); ctx.fillStyle = '#fff'; ctx.font = '800 44px Inter'; ctx.textAlign = 'center'; ctx.fillText('?', 110, 231); ctx.textAlign = 'left';
+  ctx.fillStyle = '#fff'; ctx.font = '700 44px Inter'; ctx.fillText(o.from || 'Unknown', 180, 210); ctx.fillStyle = '#8a93ad'; ctx.font = '500 32px Inter'; ctx.fillText('No caller ID', 180, 255);
+  (o.msgs || []).forEach((m, i) => { const k = ease(clamp((lt - m.t) / 0.25, 0, 1)); if (k <= 0) return; ctx.save(); ctx.globalAlpha = k;
+    ctx.font = 'italic 900 48px InterBI'; const lines = m.text.split('\n'); const bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 70;
+    const y = 400 + i * 220; rr(ctx, 50, y, bw, 60 + lines.length * 60, 36); fill(ctx, m.red ? '#b3141c' : '#2a3048');
+    ctx.fillStyle = '#fff'; lines.forEach((l, j) => ctx.fillText(l, 85, y + 85 + j * 60)); ctx.restore(); });
+}
+
 // ---------- overlays ----------
 function eyelids(ctx, open) { // open 0..1
   if (open >= 1) return;
@@ -472,4 +536,4 @@ function choiceScreen(ctx, lt, a, b, title = 'WHAT DO YOU DO?') {
     ctx.restore();
   });
 }
-window.NOVA = { snow, drawHouse, carCam, drawHallway, hook, girl, bedroomCam, W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
+window.NOVA = { conductor, drawTrain, messageScreen, snow, drawHouse, carCam, drawHallway, hook, girl, bedroomCam, W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
