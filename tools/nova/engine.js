@@ -469,6 +469,35 @@ function messageScreen(ctx, w, h, lt, o = {}) {
     ctx.fillStyle = '#fff'; lines.forEach((l, j) => ctx.fillText(l, 85, y + 85 + j * 60)); ctx.restore(); });
 }
 
+
+function drawCabin(ctx, o = {}) { // train driver's cabin, looking forward into the tunnel
+  const T = o.T || 0, sp = o.speed || 2;
+  ctx.fillStyle = '#05060a'; ctx.fillRect(-200, -200, W + 400, H + 400);
+  // tunnel through windscreen
+  const vx = W / 2, vy = 620;
+  ctx.save(); rr(ctx, 80, 220, W - 160, 760, 40); ctx.clip();
+  ctx.fillStyle = '#0b0e16'; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 10; i++) { const k = ((i / 10 + T * 0.35 * sp) % 1), kk = k * k * k; const r = lerp(20, 1400, kk);
+    ctx.beginPath(); ctx.ellipse(vx, vy, r, r * 0.8, 0, 0, 7); ctx.strokeStyle = `rgba(90,100,130,${0.15 + 0.5 * kk})`; ctx.lineWidth = 2 + 30 * kk; ctx.stroke();
+    ctx.fillStyle = `rgba(255,200,120,${0.8 * kk})`; ctx.beginPath(); ctx.arc(vx - r * 0.9, vy - r * 0.2, 4 + 26 * kk, 0, 7); ctx.fill(); }
+  // rails
+  ctx.strokeStyle = 'rgba(200,205,220,0.6)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(vx - 10, vy + 10); ctx.lineTo(vx - 420, 1000); ctx.moveTo(vx + 10, vy + 10); ctx.lineTo(vx + 420, 1000); ctx.stroke();
+  const hl = ctx.createRadialGradient(vx, vy + 60, 10, vx, vy + 60, 500); hl.addColorStop(0, 'rgba(255,250,220,0.35)'); hl.addColorStop(1, 'rgba(255,250,220,0)'); ctx.fillStyle = hl; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+  rr(ctx, 80, 220, W - 160, 760, 40); stroke(ctx, 14, '#1c2236');
+  // dashboard
+  ctx.beginPath(); ctx.moveTo(-200, 1000); ctx.lineTo(W + 200, 1000); ctx.lineTo(W + 200, H + 200); ctx.lineTo(-200, H + 200); ctx.closePath(); fill(ctx, '#232a40'); stroke(ctx, 6);
+  rr(ctx, 60, 1040, W - 120, 300, 24); fill(ctx, '#161b2b'); stroke(ctx, 5);
+  for (let i = 0; i < 3; i++) { const cx = 220 + i * 320; ctx.beginPath(); ctx.arc(cx, 1190, 95, 0, 7); fill(ctx, '#0b0e16'); stroke(ctx, 5);
+    const a = -2.4 + (i === 0 ? clamp(sp / 4, 0, 1) * 3.6 + Math.sin(T * 13) * 0.05 : 1.2 + i * 0.6); ctx.strokeStyle = '#ff3b3b'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(cx, 1190); ctx.lineTo(cx + Math.cos(a) * 75, 1190 + Math.sin(a) * 75); ctx.stroke(); }
+  for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(150 + i * 155, 1300, 16, 0, 7); ctx.fillStyle = (Math.floor(T * 3 + i) % 3 === 0) ? '#ff3030' : '#2e6b3a'; ctx.fill(); }
+  // empty driver's seat
+  rr(ctx, 300, 1420, 480, 560, 60); fill(ctx, '#2c3552'); stroke(ctx, 6); rr(ctx, 360, 1380, 360, 140, 40); fill(ctx, '#323d5e'); stroke(ctx, 6);
+  if (o.cap) { ctx.save(); ctx.translate(720, 1015); rr(ctx, -80, -50, 160, 50, 12); fill(ctx, '#1d2640'); stroke(ctx, 5); rr(ctx, -100, -6, 200, 18, 9); fill(ctx, '#151a28'); stroke(ctx, 4); ctx.fillStyle = '#c9a23a'; ctx.fillRect(-14, -40, 28, 20);
+    for (let i = 0; i < 3; i++) { const ph = (T * 0.6 + i / 3) % 1; ctx.strokeStyle = `rgba(220,220,230,${0.35 * (1 - ph)})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-30 + i * 30, -60 - ph * 120); ctx.quadraticCurveTo(-10 + i * 30, -90 - ph * 120, -30 + i * 30, -120 - ph * 120); ctx.stroke(); }
+    ctx.restore(); }
+}
+
 // ---------- overlays ----------
 function eyelids(ctx, open) { // open 0..1
   if (open >= 1) return;
@@ -536,4 +565,4 @@ function choiceScreen(ctx, lt, a, b, title = 'WHAT DO YOU DO?') {
     ctx.restore();
   });
 }
-window.NOVA = { conductor, drawTrain, messageScreen, snow, drawHouse, carCam, drawHallway, hook, girl, bedroomCam, W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
+window.NOVA = { drawCabin, conductor, drawTrain, messageScreen, snow, drawHouse, carCam, drawHallway, hook, girl, bedroomCam, W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
