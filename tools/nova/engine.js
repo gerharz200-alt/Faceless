@@ -498,6 +498,28 @@ function drawCabin(ctx, o = {}) { // train driver's cabin, looking forward into 
     ctx.restore(); }
 }
 
+
+function drawPlatform(ctx, o = {}) { // view out of open train doors onto a station platform full of conductors
+  const T = o.T || 0, n = o.count || 0, turn = o.turn || 0;
+  ctx.fillStyle = '#1b2236'; ctx.fillRect(-200, -200, W + 400, H + 400);
+  // station back wall with tiles
+  ctx.fillStyle = '#2c3654'; ctx.fillRect(-200, 300, W + 400, 700);
+  ctx.strokeStyle = 'rgba(10,14,28,0.6)'; ctx.lineWidth = 3; for (let y = 300; y < 1000; y += 50) { ctx.beginPath(); ctx.moveTo(-200, y); ctx.lineTo(W + 200, y); ctx.stroke(); }
+  rr(ctx, 240, 380, 600, 120, 10); fill(ctx, '#7a1a1a'); stroke(ctx, 6); // station sign
+  ctx.fillStyle = '#fff'; ctx.font = '900 76px Inter'; ctx.textAlign = 'center'; ctx.fillText(o.sign || 'YOUR STOP', W / 2, 468); ctx.textAlign = 'left';
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = 'rgba(255,240,200,0.9)'; ctx.fillRect(60 + i * 270, 240, 180, 26); }
+  // platform floor
+  ctx.fillStyle = '#3a4258'; ctx.fillRect(-200, 1000, W + 400, 1100); ctx.fillStyle = '#d8c25a'; ctx.fillRect(-200, 1560, W + 400, 24);
+  // crowd of faceless conductors (back rows small)
+  const rows = [[0.33, 1080, 9], [0.42, 1180, 7], [0.55, 1320, 5]];
+  let k = 0;
+  rows.forEach(([s, y, cnt], r) => { for (let i = 0; i < cnt; i++) { if (k++ >= n) return; const x = (i + 0.5) / cnt * W + (r % 2 ? 40 : -40);
+    ctx.save(); ctx.translate(x, y); ctx.scale(turn < 1 && (i + r) % 2 ? -1 : 1, 1); ctx.translate(-x, -y); conductor(ctx, x, y, s, T, {}); ctx.restore(); } });
+  // door frame
+  ctx.fillStyle = '#10141f'; ctx.fillRect(-200, -200, 230, H + 400); ctx.fillRect(W - 30, -200, 230, H + 400); ctx.fillRect(-200, -200, W + 400, 260); ctx.fillRect(-200, 1850, W + 400, 300);
+  ctx.strokeStyle = C.line; ctx.lineWidth = 8; ctx.strokeRect(30, 60, W - 60, 1790);
+}
+
 // ---------- overlays ----------
 function eyelids(ctx, open) { // open 0..1
   if (open >= 1) return;
@@ -565,4 +587,4 @@ function choiceScreen(ctx, lt, a, b, title = 'WHAT DO YOU DO?') {
     ctx.restore();
   });
 }
-window.NOVA = { drawCabin, conductor, drawTrain, messageScreen, snow, drawHouse, carCam, drawHallway, hook, girl, bedroomCam, W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
+window.NOVA = { drawPlatform, drawCabin, conductor, drawTrain, messageScreen, snow, drawHouse, carCam, drawHallway, hook, girl, bedroomCam, W, H, C, ease, lerp, clamp, rnd, noise, rr, stroke, fill, drawRoom, drawArmReach, drawHand, drawPhoneHeld, lockScreen, appScreen, camFeed, kidsRoom, miniDrawing, eyelids, vignette, badge, captions, choiceScreen, novaLogo, statusBar };
